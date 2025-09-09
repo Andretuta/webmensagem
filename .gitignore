@@ -1,0 +1,14 @@
+# Node.js
+node_modules/
+
+# Session and Logs
+session_data/
+logs/
+
+# Environment variables
+.env
+
+# Data files
+bot_admins.json
+groups.json
+telegram_chats.json

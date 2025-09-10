@@ -26,7 +26,7 @@ const readJson = (file) => {
     try {
         return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : [];
     } catch (error) {
-        log('❌ Erro.. ao ler arquivo JSON:', file, error.message);
+        log('❌ Erro.. ao... ler... arquivo JSON:', file, error.message);
         return [];
     }
 };

@@ -6,6 +6,8 @@ const axios = require('axios');
 const qrcode = require('qrcode-terminal');
 const { Client, LocalAuth, MessageMedia } = require('whatsapp-web.js');
 const TelegramBot = require('node-telegram-bot-api');
+const simpleGit = require('simple-git');
+const { spawn } = require('child_process');
 
 // === CONFIGURAÇÕES E CAMINHOS ===
 const LOG_FILE = path.join(__dirname, 'logs', 'bot.log');
@@ -382,6 +384,38 @@ wpp.on('message', async (msg) => {
             return;
         }
 
+        // === COMANDO UPDATE ===
+        if (comando === 'update') {
+            log('🔄 Recebido comando de atualização de', senderNumber);
+            await msg.reply('🔄 Buscando atualizações...');
+            const git = simpleGit();
+            try {
+                const pullResult = await git.pull();
+                if (pullResult.files.length > 0) {
+                    await msg.reply(`✅ Atualizações baixadas!\n\nArquivos alterados:\n${pullResult.files.join('\n')}\n\nReiniciando o bot agora...`);
+                    log('🚀 Bot reiniciando para aplicar atualizações...');
+                    
+                    // Inicia um novo processo e se desliga do processo pai
+                    const child = spawn(process.argv[0], process.argv.slice(1), {
+                        detached: true,
+                        stdio: 'ignore'
+                    });
+                    child.unref();
+                    
+                    // Encerra o processo atual
+                    process.exit();
+
+                } else {
+                    await msg.reply('✅ O bot já está na versão mais recente.');
+                    log('✅ Nenhuma atualização encontrada.');
+                }
+            } catch (error) {
+                log('❌ Erro ao executar git pull:', error.message);
+                await msg.reply('❌ Erro ao buscar atualizações: ' + error.message);
+            }
+            return;
+        }
+
         // === COMANDO HELP ===
         if (comando === 'help' || comando === 'ajuda') {
             const helpMsg = 
@@ -389,6 +423,7 @@ wpp.on('message', async (msg) => {
                 `• *status* - Ver status do bot\n` +
                 `• *test* - Testar funcionamento\n` +
                 `• *reset* - Resetar sessão\n` +
+                `• *update* - Atualizar o bot\n` +
                 `• *help* - Esta ajuda\n\n` +
                 `📝 *Para enviar mensagens:*\n` +
                 `• Digite a mensagem normalmente\n` +
